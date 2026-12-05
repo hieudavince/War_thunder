@@ -1,0 +1,25 @@
+{
+  "$schema": "./asset-manifest.schema.json",
+  "assets": [
+    {
+      "id": "placeholder-tank-block",
+      "name": "Placeholder tank block",
+      "category": "tank",
+      "format": "glb",
+      "file": "vehicles/tanks/placeholder-tank-block.glb",
+      "sourceUrl": null,
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": null,
+      "commercialUseAllowed": true,
+      "polygonCount": 12,
+      "textureResolution": null,
+      "textureMaps": [],
+      "lods": [],
+      "animations": [],
+      "optimization": "production-ready",
+      "isPlaceholder": true,
+      "notes": "Example entry only. No file with this name is shipped. Replace with real imports."
+    }
+  ]
+}

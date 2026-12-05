@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cold Front asset manifest",
+  "type": "object",
+  "required": ["assets"],
+  "properties": {
+    "assets": { "type": "array", "items": { "$ref": "#/$defs/asset" } }
+  },
+  "$defs": {
+    "lod": {
+      "type": "object",
+      "required": ["level", "file"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 0 },
+        "file": { "type": "string" },
+        "triangleCount": { "type": ["integer", "null"] },
+        "minScreenCoverage": { "type": ["number", "null"] }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["id", "name", "category", "format", "file", "license", "commercialUseAllowed", "optimization", "isPlaceholder"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "name": { "type": "string" },
+        "category": { "enum": ["aircraft", "tank", "helicopter", "naval", "submarine", "weapon", "map", "environment", "character", "animation", "texture", "audio", "ui", "effect"] },
+        "format": { "enum": ["glb", "gltf", "fbx", "obj", "png", "jpg", "ktx2", "wav", "ogg", "mp3"] },
+        "file": { "type": "string", "description": "Path relative to the asset root (CDN or Storage game-assets/)." },
+        "sourceUrl": { "type": ["string", "null"], "format": "uri" },
+        "license": { "type": "string", "minLength": 1, "description": "SPDX id or the exact licence name, e.g. CC-BY-4.0." },
+        "licenseUrl": { "type": ["string", "null"], "format": "uri" },
+        "attribution": { "type": ["string", "null"], "description": "Required credit text when the licence demands it." },
+        "commercialUseAllowed": { "type": "boolean" },
+        "polygonCount": { "type": ["integer", "null"] },
+        "textureResolution": { "type": ["string", "null"], "examples": ["2048x2048"] },
+        "textureMaps": { "type": "array", "items": { "enum": ["albedo", "normal", "metallic", "roughness", "ao", "emissive"] } },
+        "lods": { "type": "array", "items": { "$ref": "#/$defs/lod" } },
+        "animations": { "type": "array", "items": { "type": "string" } },
+        "optimization": { "enum": ["raw", "cleaned", "optimized", "production-ready"] },
+        "isPlaceholder": { "type": "boolean" },
+        "notes": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

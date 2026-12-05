@@ -1,0 +1,64 @@
+rules_version = '2';
+
+// STARTER RULES. Principle: clients read what they need and write almost nothing.
+// Stats, progression, matches, lobbies and queues are written only by trusted server code
+// (Cloud Functions / dedicated game servers using the Admin SDK, which bypasses these rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.roles is list && 'admin' in request.auth.token.roles;
+    }
+    function validCallsign(v) { return v is string && v.size() >= 3 && v.size() <= 20; }
+
+    // Static game catalogue: readable by signed-in players, writable only via admin tooling.
+    match /{catalog}/{id} {
+      allow read: if signedIn() && catalog in ['factions', 'vehicles', 'weapons', 'maps', 'missions', 'gameModes'];
+      allow write: if false;
+    }
+
+    match /players/{uid} {
+      allow read: if signedIn();
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['callsign', 'selectedFactionId', 'avatarAssetId', 'settings', 'stats', 'createdAt'])
+        && validCallsign(request.resource.data.callsign)
+        && request.resource.data.stats.matchesPlayed == 0
+        && request.resource.data.stats.wins == 0
+        && request.resource.data.stats.losses == 0
+        && request.resource.data.stats.vehicleKills == 0
+        && request.resource.data.stats.objectivesCaptured == 0
+        && request.resource.data.stats.secondsInService == 0
+        && request.resource.data.createdAt == request.time;
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['callsign', 'selectedFactionId', 'settings'])
+        && validCallsign(request.resource.data.callsign);
+      allow delete: if false;
+
+      // progression, currency, entitlements: read-only to the owner.
+      match /private/{doc} {
+        allow read: if isSelf(uid);
+        allow write: if false;
+      }
+    }
+
+    // Server-managed. `memberIds` / `playerIds` are denormalised arrays used only for access checks.
+    match /lobbies/{id} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow write: if false;
+    }
+    match /matches/{id} {
+      allow read: if signedIn() && request.auth.uid in resource.data.playerIds;
+      allow write: if false;
+    }
+    match /matchmakingQueues/{document=**} { allow read, write: if false; }
+
+    match /admin/{document=**} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

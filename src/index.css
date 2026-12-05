@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { background: #101510; }
+  body { @apply bg-bunker font-sans text-paper antialiased; }
+  :focus-visible { outline: 2px solid #C3A66B; outline-offset: 2px; }
+  ::selection { background: #65734D; color: #E5E7DF; }
+  select, input { @apply border border-line bg-bunker px-3 py-2 text-paper; }
+}
+
+@keyframes sweep { to { transform: rotate(360deg); } }
+.map-sweep { animation: sweep 14s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .map-sweep { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
